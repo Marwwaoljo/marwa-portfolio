@@ -1,0 +1,11 @@
+name = "marwa-portfolio-api"
+main = "api/worker.js"
+compatibility_date = "2026-12-10"
+
+[vars]
+ALLOWED_ORIGIN = "https://marwwaoljo.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "marwa-portfolio-tickets"
+database_id ="09b2b341-2be3-425f-8e15-99f0e68aa8d1"
