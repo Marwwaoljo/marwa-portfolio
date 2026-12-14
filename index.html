@@ -982,6 +982,27 @@
 </div>
 <form class="pt-gutter-sm border-t border-dark-outline-variant flex flex-col gap-gutter-xs" id="support-ticket-form">
 <span class="font-headline text-label-md text-dark-on-surface" data-design-text-token="label-md">فتح تذكرة دعم جديدة</span>
+
+<input
+  class="w-full px-gutter-sm py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none"
+  id="ticket-name"
+  name="name"
+  placeholder="الاسم الكامل *"
+  autocomplete="name"
+  required
+  type="text"
+/>
+
+<input
+  class="w-full px-gutter-sm py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none"
+  id="ticket-contact"
+  name="contact"
+  placeholder="البريد الإلكتروني أو رقم الجوال *"
+  autocomplete="email"
+  required
+  type="text"
+/>
+
 <input class="w-full px-gutter-sm py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none" id="ticket-subject" placeholder="عنوان الطلب أو المشكلة *" required="" type="text"/>
 <select class="w-full px-gutter-sm py-2 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary focus:outline-none" id="ticket-priority">
 <option value="متوسطة">الأولوية: متوسطة</option>
@@ -1385,9 +1406,18 @@
       if (ticketForm) {
         ticketForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const subject = document.getElementById('ticket-subject').value.trim();
-          const priority = document.getElementById('ticket-priority').value;
-          const details = document.getElementById('ticket-details').value.trim();
+        
+const name = document.getElementById('ticket-name').value.trim();
+const contact = document.getElementById('ticket-contact').value.trim();
+const subject = document.getElementById('ticket-subject').value.trim();
+const priority = document.getElementById('ticket-priority').value;
+const details = document.getElementById('ticket-details').value.trim();
+
+if (!name || !contact || !subject) {
+  alert('يرجى إدخال الاسم الكامل ووسيلة التواصل وعنوان الطلب.');
+  return;
+}
+
           if (!subject) return;
           const submit = ticketForm.querySelector('button[type="submit"]');
           const originalLabel = submit.textContent;
@@ -1397,7 +1427,7 @@
             if (!base) throw new Error('لم يتم إعداد رابط خدمة الدعم بعد.');
             const response = await fetch(base + '/api/tickets', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ subject, priority, details })
+              body: JSON.stringify({ name,contact,subject, priority, details })
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'تعذر حفظ التذكرة.');
@@ -1411,7 +1441,13 @@
             card.append(row, p); ticketsList.prepend(card);
             openTicketsCount += 1; ticketsCount.textContent = openTicketsCount + ' Open';
             ticketForm.reset();
-            const waText = 'تم تسجيل تذكرة دعم ' + data.ticketId + '\nالعنوان: ' + subject + '\nالأولوية: ' + priority + (details ? '\nالتفاصيل: ' + details : '');
+const waText =
+  'تم تسجيل تذكرة دعم ' + data.ticketId +
+  '\nالاسم: ' + name +
+  '\nالتواصل: ' + contact +
+  '\nالعنوان: ' + subject +
+  '\nالأولوية: ' + priority +
+  (details ? '\nالتفاصيل: ' + details : '');
             ticketWaLink.href = 'https://wa.me/96655096167?text=' + encodeURIComponent(waText);
             appendMessage('تم استلام تذكرة الدعم ' + data.ticketId + ' وحفظها بنجاح.', false);
           } catch (error) {
